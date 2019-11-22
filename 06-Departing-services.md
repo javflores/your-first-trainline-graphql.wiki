@@ -1,4 +1,4 @@
-First step to creating the real Trainline GraphQL api: in this section we are going to extend the schema to include a new custom type - *DepartingService*. It will have an origin and destination. To achieve this modify the typeDefs value (`./graphql/index.js`):
+First step to creating the real Trainline GraphQL api: in this section we are going to extend the schema to include a new custom type - *DepartingService*. It will have an origin and destination. To achieve this modify the typeDefs value:
 
 ```js
 const typeDefs = `
@@ -29,11 +29,10 @@ These are the default scalar types, however it is also possible to define custom
 
 The DepartingService type is a non-scalar type. This means we need to provide a way for GraphQL to construct a DepartingService object. This is done through the use of one or more resolvers.
 
-Run the query in GraphiQL:
+Run the query in Playground:
 
 ```js
 {
-  status
   departingServices{
     origin
     destination
@@ -48,9 +47,9 @@ It is returning `null` for departing service. We need to resolve this... with a 
 Can you create the resolver for the departingServices? For now return two harcoded departing services, one from Euston to Birmingham and another from Euston to Manchester.
 Remember, a resolver is just a function that returns the given objects.
 
-_Hint: look at the status resolver._
+_Hint: take some inspiration from the status resolver._
 
 ### Checkpoint
 
 If you want to grab the solution for this section change to branch: 
-`git checkout 06-departing-services-type-solution`
+`git checkout 06-departing-services-type-solution-u`
