@@ -16,7 +16,7 @@ We need some kind of http request package. I like superagent, but you can use ax
 yarn add superagent
 ```
 
-Write the following code in graphql index file:
+Write the following code in our index file:
 
 ```js
 const client = require('superagent');
@@ -38,7 +38,7 @@ function readDestination(service){
 }
 ```
 
-We call the api and we return the first service for now. Run this in Graphiql, what is the first service departing from Waterloo?
+We call the api and we return the first service for now. Run this in Playground, what is the first service departing from Waterloo?
 
 Something interesting is that our resolver is asynchronous, it returns a "promise". But we don't have to deal with it, the GraphQL engine is smart enough to wait for the promise to be resolved.
 
@@ -50,9 +50,9 @@ _Hint: You can map/reduce/foreach/for through all the services and return all or
 ### Exercise 2:
 Can you include the operator of each service so that consumers of your api can read that file too?
 
-Use graphiQL to see the result after the exercises.
+Use Playground to see the result after the exercises.
 
 ### Struggling?
 
 To the get the solution:
-`git checkout 071-fetching-real-time-services-solution`
+`git checkout 071-fetching-real-time-services-solution-u`
