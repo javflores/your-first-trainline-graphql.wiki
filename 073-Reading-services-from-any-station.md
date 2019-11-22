@@ -11,21 +11,19 @@ First we need to modify our resolver departing service resolver definition so it
 const resolvers = {
   Query: {
     status: () => "GraphQL status: OK",
-    departingServices: : (root, args) => getDepartingServicesResolver(args) //we pass around the args from the query
+    departingServices: async (_source, args, { dataSources }) => getDepartingServicesResolver(args, dataSources)
   }
 };
 ```
 
-Any Apollo Graphql resolver is given root and args. Args contains the query parameters.
+Any Apollo Graphql resolver is given also `args`. Args contains the query parameters.
 
-Then in the resolver function we destruct the origin and use that to call the real time api (if you don't know what destruct is look at this link [Object restructuring in JS](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring_assignment))
+Then in the resolver function we destruct the origin and pass it to the dataSource: (if you don't know what destruct is look at this link [Object restructuring in JS](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring_assignment))
 
 ```js
-const getDepartingServicesResolver = async ({origin = "WAT"}) => {
-  const departuresEndpoint = `https://realtime.thetrainline.com/departures/${origin}`;
-  const response = await client.get(departuresEndpoint);
-  
-  return response.body.services.map((service) => {
+const getDepartingServicesResolver = async ({origin = "WAT"}, dataSources) => {
+  const departures = await dataSources.departingServices.getDepartures(origin);
+  return departures.services.map((service) => {
     return {
       origin,
       destination: readDestination(service),
@@ -33,10 +31,27 @@ const getDepartingServicesResolver = async ({origin = "WAT"}) => {
     };
   });
 };
-
 ```
 
-Finally we need to change the code in the query so that it takes the origin input parameter:
+We change the dataSource to use the parameter:
+```js
+const { RESTDataSource } = require('apollo-datasource-rest');
+
+class DepartingServices extends RESTDataSource {
+  constructor() {
+    super();
+    this.baseURL = 'https://realtime.thetrainline.com/';
+  }
+  
+  async getDepartures(origin) {
+    return this.get(`departures/${origin}`);
+  }
+}
+
+module.exports = DepartingServices;
+```
+
+Our Query is still not accounting for the parameter. We need to change the code in the query so that it takes the origin input parameter:
 ```js
 const queryDefinitions = `
   type Query {
@@ -45,9 +60,9 @@ const queryDefinitions = `
   }
 `;
 ```
-If you run this code in GraphiQL you should still get services from Waterloo as that's the default parameter.
+If you run this code in Playground you should still get services from Waterloo as that's the default parameter.
 
-How can you provide the parameter in GraphiQL?
+How can you provide the parameter in Playground?
 - Click in the bottom of GraphiQL in the section called _Query Variables_.
 - We can add a JSON including the origin parameter:
 ```json
@@ -56,7 +71,7 @@ How can you provide the parameter in GraphiQL?
 }
 ```
 
-- The query in Graphiql needs to be changed to send the parameter:
+- The query in Playground needs to be changed to send the parameter:
 
 ```
 query ($origin: String){
@@ -68,7 +83,7 @@ query ($origin: String){
 }
 ```
 
-Run the query now, you should get your desired destination! 😄 
+Run the query now, you should get your desired destination, Euston! Yuhuuuuu
 
 ### Exercise 1: The challenge 🥇
 
@@ -78,4 +93,4 @@ Use the provided file: `stations.json`
 
 ### Struggling?
 
-Don't worry! Here is the solution `073-reading-services-from-anywhere`
+Don't worry! Here is the solution `073-reading-services-from-anywhere-u`
