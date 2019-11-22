@@ -32,7 +32,7 @@ document.getElementById('root'));
 
 ```js
 const apolloClient = new ApolloClient({
-  link: new HttpLink({ uri: 'http://localhost:9000/graphql' }),
+  link: new HttpLink({ uri: 'http://localhost:4000' }),
   cache: new InMemoryCache(),
 });
 
@@ -82,31 +82,11 @@ It may seem like a lot but it is not much, let me explain:
 - First off we have replaced our `getData` dummy function with `getDepartingServicesFrom`. It is using `gql` to define the query. If you take a closer look, it is exactly the same query that we were running in graphiql.
 - We decorate our container component with the graphql function, provided the query and a parameter, `origin`. This is what we export now.
 
-### Of course, CORS
-
-If we go to the UI we'll see that the page is not yet rendering properly. We get an error in the console:
-```
-Failed to load http://localhost:9000/graphql: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource. Origin 'http://localhost:3000' is therefore not allowed access. If an opaque response serves your needs, set the request's mode to 'no-cors' to fetch the resource with CORS disabled.
-```
-
-We don't have CORS enabled in the graphql server so that we cannot query from the client side.
-
-Let's fix this.
-1. Install CORS in the express app: `yarn add cors`
-2. Use the cors package in the server/index.js:
-```js
-const cors = require('cors');
-
-app.use(cors());
-```
-
-Great! We should see our app rendering with some services! Hurray!
-
 ### Exercise 8.1
 
 If you see the page we have some missing data and some undefined values. This is because we are not providing the client app with all the values that it needs.
 
-Can you fix this? I'm sure you can!
+This is a big challenge involving server and client changes! But you can do this! Vamoss!!
 
 This will involve: 
 - Modifying the query in the departing services container.
@@ -116,4 +96,4 @@ This will involve:
 _Tip: Look at how origin or destination are provided. Follow the whole journey from the client to the server_.
 
 ### Struggling?
-Don't worry! Here is the solution `git checkout 081-rendering-real-time-data`
+Don't worry! Look at the solution here: `git checkout 081-rendering-real-time-data-u`
