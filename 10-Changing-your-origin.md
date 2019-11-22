@@ -18,77 +18,59 @@ We call the callback function passing the value from the input field.
 
 ### Keeping track of the input field value
 
-There are different ways to solve this problem but I like a package called `recompose`. It makes my components much more expressive and a more functional code.
-Run the following in your command line: `yarn add recompose`.
+We are going to use useState from React to update the state of our react component every time origin is changed.
+We need to upgrade React to 16.8 that contains this nice api. Unfortunately this project was a bit out of day as off 22Nov 2019 so there are a bunch of dependencies needed to be upgraded on the Client side.
 
-Recompose provides a way to update the state of a React component, let's use to keep track of the origin:
-
-```js
-import {compose, withStateHandlers} from "recompose";
-
-
-const DepartingServicesContainer = ({data, origin, originChanged}) => {
-  const {loading, departingServices} = data;
-  if(loading) return <Spinner />;
-  
-  return <DepartingServices origin={origin}
-                            departingServices={departingServices}
-                            originChanged={originChanged}/>
-};
-
-const enhance = compose(
-  withStateHandlers({
-    origin: "WAT"
-  }, {
-    originChanged: () => (origin) => ({origin})
-  })
-);
-
-export default enhance(DepartingServicesContainer);
+Please change your dependencies to:
+```
+"@apollo/react-hooks": "^3.1.3",
+    "apollo-boost": "^0.4.4",
+    "apollo-cache-inmemory": "^1.2.5",
+    "apollo-client": "^2.6.4",
+    "apollo-datasource-rest": "^0.6.9",
+    "apollo-link": "^1.2.2",
+    "apollo-link-http": "^1.5.4",
+    "apollo-server": "^2.9.12",
+    "classnames": "^2.2.6",
+    "css-loader": "0.28.7",
+    "graphql": "^14.5.8",
+    "graphql-tag": "^2.9.2",
+    "react": "^16.8.0",
+    "react-apollo": "^3.1.3",
+    "react-dom": "^16.8.0",
+    "react-router": "^5.1.2",
+    "react-router-dom": "^5.1.2"
+```
+Then run:
+```
+yarn
 ```
 
-The function `withStateHandlers` takes two parameters:
-- First parameter is the initial state, in this case `{origin: "WAT"}`
-- Second parameter is an object with functions to update the state. In this case we have defined a function called `originChanged`. It gets the value of the input field and returns an updated version of the state.
-- Our DepartingServicesContainer now gets passed both the origin variable from the state and also the former function.
+Also we are going to use a different way to run queries with apollo react hooks.
 
-The function `compose` allows us to put a bunch of other functions together and decorate (enhance) our main component.
-
-Finally we can pass the origin variable from the state to our graphql function so that the query is run every time we type in the input field:
-
+This is how the container looks like now:
 ```js
-graphql(getDepartingServicesFrom, {
-    options: ({origin}) => ({
-      variables: {
-        origin
-      }
-    })
-  }),
-```
-
-The whole file now looks like this:
-
-```js
-import React from 'react';
-import { graphql } from 'react-apollo';
-import gql from 'graphql-tag';
-import {compose, withStateHandlers} from "recompose";
+import React, {useState} from 'react';
+import { useQuery } from '@apollo/react-hooks';
+import { gql } from 'apollo-boost';
 
 import DepartingServices from './departing-services';
 import Spinner from '../loading';
 
-const INITIAL_ORIGIN = "WAT";
-
-const DepartingServicesContainer = ({data, origin, originChanged}) => {
-  const {loading, departingServices} = data;
+const DepartingServicesContainer = () => {
+  const [origin, setOrigin] = useState("EUS");
+  const { loading, data } = useQuery(GET_DEPARTING_SERVICES_FROM, {
+    variables: { origin },
+  });
+  
   if(loading) return <Spinner />;
   
   return <DepartingServices origin={origin}
-                            departingServices={departingServices}
-                            originChanged={originChanged}/>
+                            data={data}
+                            originChanged={(origin) => setOrigin(origin)}/>
 };
 
-const getDepartingServicesFrom = gql`
+const GET_DEPARTING_SERVICES_FROM = gql`
   query ($origin: String){
     departingServices(origin: $origin) {
       origin
@@ -101,24 +83,48 @@ const getDepartingServicesFrom = gql`
   }
 `;
 
-const enhance = compose(
-  withStateHandlers({
-    origin: INITIAL_ORIGIN
-  }, {
-    originChanged: () => (origin) => ({origin})
-  }),
-  graphql(getDepartingServicesFrom, {
-    options: ({origin}) => ({
-      variables: {
-        origin
-      }
-    })
-  }),
-);
-
-export default enhance(DepartingServicesContainer);
+export default DepartingServicesContainer;
 ```
+
+The function `useState` gives you two parameters:
+- The value of the state property, origin.
+- Function to update that property in the state. Call that function any time with a value and the state will change.
+- The parameter is the initial state, in this case "WAT".
+
+Also we use `useQuery` from React apollo hooks to run our query and pass the parameter of the origin. 
+This is how we have changed the DepartingServices component:
+
+```js
+import React from 'react';
+
+import DepartingService from './departing-service';
+import './departing-services.css';
+
+const DepartingServices = ({origin, data = {}, originChanged}) => {
+  
+  const {departingServices = []} = data;
+  return (
+    <div className="departing-services">
+      <div className="departing-service-search">
+        <label>Trains from...</label>
+        <input onChange={(e) => originChanged(e.target.value)}
+               value={origin}/>
+      </div>
+      <ul>
+        {departingServices.map((service, index) => {
+          return <DepartingService key={`service-${index}`}
+                                   service={service}/>
+        }, this)}
+      </ul>
+    </div>
+  );
+}
+
+export default DepartingServices;
+```
+
+If there is no service available we just initialize with an empty array.
 
 ### Are you having some issues and want to move forward?
 
-`git checkout 10-changing-your-origin`
+`git checkout -b 10-changing-your-origin-u`
