@@ -1,4 +1,4 @@
-# Welcome to the **Your first trainline graphQl**!
+# Welcome to the **Your first trainline graphQL**!
 
 First off thanks for coming along to this workshop. I'll do my best to have you having a great time and learn something new.
 
