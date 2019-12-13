@@ -63,7 +63,7 @@ const queryDefinitions = `
 If you run this code in Playground you should still get services from Waterloo as that's the default parameter.
 
 How can you provide the parameter in Playground?
-- Click in the bottom of GraphiQL in the section called _Query Variables_.
+- Click in the bottom of Playground in the section called _Query Variables_.
 - We can add a JSON including the origin parameter:
 ```json
 {
